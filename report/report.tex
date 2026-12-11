@@ -18,6 +18,7 @@
 \usepackage{xurl,adjustbox}
 \usepackage[colorlinks,linkcolor=themeDark,citecolor=themeAccent,urlcolor=themeAccent]{hyperref}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit}
+\input{gen/numbers.tex}
 \input{meta.tex}   % group number, repository link and pinned commit (filled by the group)
 \newcommand{\ProjectName}{MedMNIST+ Reproduction}
 \newcommand{\Institution}{Air University, Islamabad}
@@ -77,9 +78,20 @@
 {\color{themeAccent}\textbf{Commit:}} {\small\texttt{\RepoCommit}}
 \end{tcolorbox}
 \end{titlepage}
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+This report reproduces part of the MedMNIST+ benchmark of Doerrich et al.\ (\emph{Scientific Reports}, 2025) \cite{doerrich2025} using the authors' released code path, pretrained weights and random seeds. We trained AlexNet, ResNet-18 and EfficientNet-B4 end-to-end on BreastMNIST, RetinaMNIST and DermaMNIST at $28\times28$ and $64\times64$ pixels with three seeds each, and evaluated k-nearest-neighbour ($k=11$) classification on frozen ImageNet features, in \nRuns{} runs on free Kaggle GPUs. k-NN accuracy matched the published value to two decimals in \nKnnExact{} of \nKnn{} configurations, with a largest difference of \maxAbsKnn{} percentage points (pp). For end-to-end training, 16 of 18 configurations were within 2 pp of the reported test accuracy (mean absolute difference \meanAbsDacc{} pp). EfficientNet-B4 on BreastMNIST did not reproduce: validation-loss early stopping selected a checkpoint from the first epochs on this small dataset. As an extension, replacing the paper's zero-padding with bilinear resizing raised test accuracy in \nresizeUp{} of \nresizeCells{} configurations (mean \meanresizeGain{} pp), and adding light augmentation and label smoothing raised it in \nimprovedUp{} of \nimprovedCells{} (mean \meanimprovedGain{} pp), with the largest gains on DermaMNIST. The known lesion-level leakage in the official DermaMNIST split and the use of three seeds limit how far these gains can be generalised.
+
+\vspace{6pt}\noindent\textbf{Keywords:} medical image classification, MedMNIST+, reproducibility, transfer learning, image resolution.
+\newpage
 \tableofcontents\newpage
 
 % ================================ 1 ================================
+\section{Introduction}
+Deep learning models for medical image classification are often compared through numbers reported in papers, and those numbers depend on details such as preprocessing, early stopping and random seeds. Re-running a published experiment with the authors' code is a direct way to check how stable such numbers are. MedMNIST+ \cite{medmnistv2,medmnistplus} is suited to this because its datasets are small, public and come with fixed splits, and Doerrich et al.\ \cite{doerrich2025} released the code, configuration and seeds behind their benchmark.
+
+The aim of this assignment is to reproduce a declared part of that benchmark on free GPU time, compare our results with the published ones configuration by configuration, explain the differences, and test one change to the preprocessing as a clearly labelled extension. Sections (a)--(e) describe the task, the paper, the data and the implementation; sections (f)--(h) report the results, the comparison with the paper and our findings; the extension, conclusion, execution evidence and the contribution of each member follow.
+
 \section{(a) Reproduction task}
 This report reproduces a medical image classification benchmark published in 2025 and then tests one change to its preprocessing. The reproduced study is Doerrich, Di Salvo, Brockmann and Ledig, ``Rethinking model prototyping through the MedMNIST+ dataset collection'' \cite{doerrich2025}. It trains ten ImageNet-pretrained convolutional and transformer networks on twelve 2D MedMNIST+ datasets at four input sizes ($28^2$, $64^2$, $128^2$, $224^2$ pixels) with three training schemes (end-to-end, linear probing, k-NN on frozen features), and reports test accuracy (ACC) and AUC as mean $\pm$ standard deviation over three seeds.
 

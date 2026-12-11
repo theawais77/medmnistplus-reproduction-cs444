@@ -1,6 +1,5 @@
 % Results part of the report. Every number below is either in a generated table (gen/*.tex), a macro from gen/numbers.tex,
 % or read from gen/merged_*.csv, which make_tables.py writes from the run files of the two Kaggle sessions.
-\input{gen/numbers.tex}
 \section{(f) Evaluation results}\label{sec:res}
 \subsection{Metrics}
 ACC and AUC are computed with \texttt{medmnist.evaluator.getACC/getAUC}, the functions used by the reference code: ACC takes the arg-max class (binary tasks: positive-class probability $>0.5$); AUC is the one-vs-rest mean over classes. Macro precision, recall and F1 come from scikit-learn. All test numbers are on the official held-out test split with the checkpoint selected on the validation split. Validation accuracy is reported next to test accuracy. A one-class baseline helps to read the numbers: always predicting the majority class gives \majbreastmnist\% test accuracy on BreastMNIST, \majretinamnist\% on RetinaMNIST and \majdermamnist\% on DermaMNIST.
@@ -87,3 +86,15 @@ Using the released code path, pretrained weights and seeds, we re-ran end-to-end
 \item \textbf{Discarded run:} an earlier session failed after 13 minutes when fp16 evaluation of EfficientNet-B4 produced NaN probabilities. It was fixed (fp32 evaluation, Table~\ref{tab:dev}) and all runs were repeated; no result from the failed session is used in the tables.
 \item \textbf{Raw outputs:} \texttt{outputs\_full\_paper-knn-resize.zip} and \texttt{outputs\_full\_improved.zip} (180 run files, histories, confusion matrices, \texttt{env.json}, \texttt{pip\_freeze.txt}).
 \end{itemize}
+
+\section{Contribution of each student}
+The work was divided equally among the three group members. All members reviewed the complete report and the code and can explain every part of it.
+\begin{table}[H]\centering\small
+\caption{Contribution of each group member.}\label{tab:contrib}
+\begin{tabular}{L{3.4cm}L{2.0cm}L{8.2cm}}\toprule
+\thead{Member} & \thead{ID} & \thead{Main contribution}\\\midrule
+Awais Tahir & 232387 & Implementation of the notebook, Kaggle runs, report writing\\
+Abeera Zainab & 232997 & Dataset preparation and data checks, report writing\\
+Zain ul Abideen & 232420 & Result analysis and comparison with the paper, report writing\\\bottomrule
+\end{tabular}\end{table}
+
