@@ -1,0 +1,23 @@
+\begin{table}[H]\centering\footnotesize
+\caption{k-NN ($k=11$) on frozen ImageNet features. k-NN has no training randomness, so the paper reports one value without std. $\Delta$ = this work $-$ reported (pp).}\label{tab:knn}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrlrrrrr}\toprule
+\thead{Dataset} & \thead{px} & \thead{Model} & \thead{ACC this work} & \thead{ACC reported} & \thead{$\Delta$} & \thead{macro F1} & \thead{Val ACC}\\\midrule
+BreastMNIST & 28 & AlexNet & 81.41 & 81.41 & 0.00 & 72.44 & 84.62\\
+BreastMNIST & 28 & ResNet-18 & 78.21 & 78.21 & 0.00 & 68.03 & 79.49\\
+BreastMNIST & 28 & EfficientNet-B4 & 83.33 & 83.33 & 0.00 & 74.45 & 80.77\\
+BreastMNIST & 64 & AlexNet & 82.05 & 81.41 & +0.64 & 74.21 & 80.77\\
+BreastMNIST & 64 & ResNet-18 & 81.41 & 81.41 & 0.00 & 70.45 & 87.18\\
+BreastMNIST & 64 & EfficientNet-B4 & 80.77 & 81.41 & -0.64 & 69.81 & 82.05\\
+RetinaMNIST & 28 & AlexNet & 46.75 & 46.75 & 0.00 & 27.53 & 49.17\\
+RetinaMNIST & 28 & ResNet-18 & 47.00 & 47.50 & -0.50 & 27.51 & 54.17\\
+RetinaMNIST & 28 & EfficientNet-B4 & 49.50 & 49.75 & -0.25 & 30.46 & 54.17\\
+RetinaMNIST & 64 & AlexNet & 48.25 & 48.25 & 0.00 & 34.16 & 54.17\\
+RetinaMNIST & 64 & ResNet-18 & 49.00 & 49.00 & 0.00 & 30.69 & 53.33\\
+RetinaMNIST & 64 & EfficientNet-B4 & 52.00 & 52.00 & 0.00 & 32.88 & 58.33\\
+DermaMNIST & 28 & AlexNet & 70.62 & 70.62 & 0.00 & 33.83 & 70.79\\
+DermaMNIST & 28 & ResNet-18 & 70.72 & 70.72 & 0.00 & 32.59 & 70.99\\
+DermaMNIST & 28 & EfficientNet-B4 & 69.48 & 69.48 & 0.00 & 28.65 & 70.29\\
+DermaMNIST & 64 & AlexNet & 73.87 & 73.92 & -0.05 & 40.09 & 75.07\\
+DermaMNIST & 64 & ResNet-18 & 71.52 & 71.52 & 0.00 & 34.76 & 73.48\\
+DermaMNIST & 64 & EfficientNet-B4 & 71.72 & 71.62 & +0.10 & 31.72 & 71.19\\
+\bottomrule\end{tabular}\end{adjustbox}\end{table}

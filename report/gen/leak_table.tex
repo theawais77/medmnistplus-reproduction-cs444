@@ -1,0 +1,11 @@
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Duplicate checks on the official splits (\texttt{tables/leakage\_check.csv}). ``Exact'' = byte-identical pixel arrays; ``aHash'' = identical 64-bit average hash, a candidate near-duplicate only.}\label{tab:leak}
+\begin{tabular}{p{2.3cm}r*{7}{>{\raggedleft\arraybackslash}p{1.45cm}}}\toprule
+\thead{Dataset} & \thead{px} & \thead{Exact, within split} & \thead{Exact, train--val} & \thead{Exact, train--test} & \thead{Exact, val--test} & \thead{Label conflicts} & \thead{aHash, train--test} & \thead{aHash, val--test}\\\midrule
+BreastMNIST & 28 & 0 & 0 & 1 & 0 & 1 & 40 & 8\\
+BreastMNIST & 64 & 0 & 0 & 1 & 0 & 1 & 27 & 5\\
+DermaMNIST & 28 & 2 & 0 & 0 & 0 & 0 & 97 & 25\\
+DermaMNIST & 64 & 2 & 0 & 0 & 0 & 0 & 71 & 24\\
+RetinaMNIST & 28 & 0 & 0 & 0 & 0 & 0 & 65 & 9\\
+RetinaMNIST & 64 & 0 & 0 & 0 & 0 & 0 & 83 & 19\\
+\bottomrule\end{tabular}\end{table}

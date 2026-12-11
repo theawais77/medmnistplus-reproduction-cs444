@@ -1,0 +1,89 @@
+% Results part of the report. Every number below is either in a generated table (gen/*.tex), a macro from gen/numbers.tex,
+% or read from gen/merged_*.csv, which make_tables.py writes from the run files of the two Kaggle sessions.
+\input{gen/numbers.tex}
+\section{(f) Evaluation results}\label{sec:res}
+\subsection{Metrics}
+ACC and AUC are computed with \texttt{medmnist.evaluator.getACC/getAUC}, the functions used by the reference code: ACC takes the arg-max class (binary tasks: positive-class probability $>0.5$); AUC is the one-vs-rest mean over classes. Macro precision, recall and F1 come from scikit-learn. All test numbers are on the official held-out test split with the checkpoint selected on the validation split. Validation accuracy is reported next to test accuracy. A one-class baseline helps to read the numbers: always predicting the majority class gives \majbreastmnist\% test accuracy on BreastMNIST, \majretinamnist\% on RetinaMNIST and \majdermamnist\% on DermaMNIST.
+
+In total \nRuns{} runs finished (54 paper-protocol, 54 \texttt{resize}, 54 \texttt{improved}, 18 k-NN) in two Kaggle sessions, using \gpuHours{} GPU-hours of recorded training and evaluation time. No run failed in either session.
+
+\subsection{Reproduction of end-to-end training}
+Table~\ref{tab:repro} and the two tables after it (one per dataset) compare our paper-protocol runs with the values reported in \cite{doerrich2025}.
+\input{gen/repro_table.tex}
+
+Over the \nRepCells{} configurations, the mean absolute difference in test accuracy between this work and the reported values is \meanAbsDacc{} pp (median \medAbsDacc{} pp); \nWithinOnePp{} configurations are within 1 pp and \nWithinTwoSd{} are within two combined standard deviations. Our mean is higher than the reported mean in \nAbove{} configurations and lower in \nBelow{}. A Welch $t$-test over the three seeds on each side gives $p<0.05$ in \nWelchSig{} of the \nRepCells{} configurations; with $n=3$ per side this test has low power, so it can only flag large gaps.
+
+The largest gap is \worstCell{}: \maxAbsDacc{} pp below the reported value, and its 61.75\% mean is below the majority-class rate of \majbreastmnist\%. The same model at 28\,px is 8.98 pp below with a seed spread of 9.62 pp. Section~\ref{sec:find} explains these two configurations.
+
+\subsection{Reproduction of k-NN}
+\input{gen/knn_table.tex}
+k-NN has no training randomness, so it is the most direct check of the pipeline. \nKnnExact{} of the \nKnn{} configurations match the reported accuracy to two decimals, and the largest difference is \maxAbsKnn{} pp, which on BreastMNIST is one test image out of 156. Our data loading, preprocessing, pretrained weights, embedding layer and metric code therefore give the same results as those that produced the published numbers.
+
+\section{(g) Comparison with the paper and training curves}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figs/compare_all.png}
+\caption{Test accuracy reported in \cite{doerrich2025} (grey) and measured in this work (mean $\pm$ std over three seeds) for the paper protocol and the two extension variants.}\label{fig:cmp}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figs/gap_all.png}
+\caption{Difference in end-to-end test accuracy between this work and the reported value, paper protocol (pp; error bar = std over our seeds).}\label{fig:gap}\end{figure}
+
+Fig.~\ref{fig:gap} shows the per-configuration difference (this work $-$ reported) for the main metric, test accuracy. Apart from the two EfficientNet-B4 BreastMNIST configurations, every difference lies between $-1.92$ and $+1.84$ pp.
+
+\begin{figure}[H]\centering
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=0.9\linewidth]{figs/curves/dermamnist_64_resnet18_paper_s9930641.png}\caption{DermaMNIST 64\,px, ResNet-18, paper protocol.}\end{subfigure}
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=0.9\linewidth]{figs/curves/dermamnist_64_resnet18_improved_s9930641.png}\caption{DermaMNIST 64\,px, ResNet-18, \texttt{improved}.}\end{subfigure}
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=0.9\linewidth]{figs/curves/breastmnist_64_efficientnet_b4_paper_s9930641.png}\caption{BreastMNIST 64\,px, EfficientNet-B4, paper protocol.}\end{subfigure}
+\caption{Training and validation loss and accuracy per epoch (seed 9930641; dashed line = selected checkpoint). Curves for all 162 trained runs are in \texttt{curves/} of the outputs.}\label{fig:curves}\end{figure}
+
+\begin{figure}[H]\centering
+\begin{subfigure}{0.48\linewidth}\centering\includegraphics[width=\linewidth]{figs/confusion/dermamnist_64_resnet18_paper_s9930641.png}\caption{paper protocol}\end{subfigure}\hfill
+\begin{subfigure}{0.48\linewidth}\centering\includegraphics[width=\linewidth]{figs/confusion/dermamnist_64_resnet18_improved_s9930641.png}\caption{\texttt{improved}}\end{subfigure}
+\caption{Test confusion matrices, DermaMNIST 64\,px, ResNet-18, seed 9930641.}\label{fig:cm}\end{figure}
+
+\section{Extension: resize instead of zero-padding, then augmentation and label smoothing}\label{sec:ext}
+\textbf{This section is an extension beyond the paper.} The two variants were defined before any full run, use the same three seeds, and select checkpoints on the validation split only; the test split was not used for any choice. Each variant run is paired with the paper-protocol run of the same seed.
+\input{gen/ext_table.tex}
+
+\paragraph{Resizing instead of padding} Replacing zero-padding by bilinear resizing, with nothing else changed, raised mean test accuracy in \nresizeUp{} of \nresizeCells{} configurations; the mean paired gain is \meanresizeGain{} pp and $p<0.05$ (paired $t$-test, $n=3$) in \nresizeSig{} of them. The largest gain is \bestresize{} and the largest loss \worstresize{}. The gains are most consistent on DermaMNIST, where all three seeds improve in 5 of 6 configurations; on RetinaMNIST at 28\,px the change is within the seed spread.
+
+\paragraph{Resizing with augmentation and label smoothing} The \texttt{improved} variant raised mean test accuracy in \nimprovedUp{} of \nimprovedCells{} configurations (mean paired gain \meanimprovedGain{} pp; $p<0.05$ in \nimprovedSig{}). Its mean is above the value reported in \cite{doerrich2025} in \nimprovedBeatsPaper{} of 18 configurations. The largest gain is \bestimproved{}; the largest loss, \worstimproved{}, comes with a seed spread of 4.12 pp. On DermaMNIST the macro F1 rises by 11.8 to 31.2 pp, more than accuracy, so the gain reaches the minority classes and not only the majority class (Fig.~\ref{fig:cm}).
+
+Because \texttt{improved} changes several settings at once (augmentation, label smoothing, schedule length, patience and selection metric), these results show the effect of the combination, not of any single setting.
+
+\section{(h) Findings, limitations and reproducibility}\label{sec:find}
+\subsection{Findings}
+\begin{enumerate}
+\item \textbf{Most published numbers reproduce, and k-NN reproduces exactly.} With the released code path, weights and seeds, 16 of 18 end-to-end configurations are within 2 pp of the reported accuracy (all except the two EfficientNet-B4 BreastMNIST configurations), and \nWithinTwoSd{} of \nRepCells{} are within two combined standard deviations. The two outside that range are BreastMNIST 64\,px EfficientNet-B4 ($-12.82$ pp) and BreastMNIST 64\,px ResNet-18 ($-1.92$ pp, where both sides have spreads below 0.7 pp). BreastMNIST 28\,px EfficientNet-B4 ($-8.98$ pp) falls inside only because its own seed spread is 9.62 pp. k-NN matches to within one test image.
+\item \textbf{EfficientNet-B4 on BreastMNIST does not reproduce, and the logs show why.} In all six paper-protocol runs of this model on BreastMNIST, the validation loss was lowest within the first four epochs (selected epoch 0--3) and then rose while training accuracy kept increasing (Fig.~\ref{fig:curves}c). Early stopping on validation loss with a patience of 5 therefore kept an almost untrained classifier; test AUC for these runs was 45--66\%. With only 78 validation images, small changes in the first epochs decide which checkpoint is kept, so a different GPU, library version or order of nondeterministic operations can move the result by many points. The paper does not give enough detail to tell why its runs avoided this; its standard deviations (2.47 and 2.88 pp) suggest they did.
+\item \textbf{Zero-padding costs accuracy for these pretrained models.} Resizing beat padding in 16 of 18 paired configurations. A $28\times28$ image padded to $224^2$ fills 1.6\% of the input, so the pretrained filters see the image at a scale far below the one they were trained on. Hashemi \cite{hashemi2019}, cited by the paper for padding, found that zero-padding ``had no effect on the classification accuracy'' compared with interpolation while reducing training time. In our setting, with ImageNet-pretrained models on MedMNIST+, padding lowered accuracy, so that finding does not transfer to this setting.
+\item \textbf{Small datasets limit what can be concluded.} On BreastMNIST one test image is 0.64 pp and on RetinaMNIST 0.25 pp; seed spreads of 2--4 pp are common there, so gains below that size on these two datasets cannot be separated from noise with three seeds.
+\end{enumerate}
+
+\subsection{Explaining the differences}
+\begin{itemize}
+\item \textbf{GPU nondeterminism.} We set \texttt{cudnn.benchmark=True} and used mixed precision for training, so two runs with the same seed are not bit-identical. The discarded first Kaggle session (fp16 evaluation) logged 84.62\% and 86.54\% for BreastMNIST 28\,px ResNet-18 with seeds 115149041 and 252139603; the final runs gave 81.41\% and 85.26\%. Differences of this size between our runs and the paper's are therefore expected on BreastMNIST.
+\item \textbf{Hardware and software.} The paper's environment file pins Python 3.11; we ran Python 3.13, PyTorch 2.11 and timm 1.0.30 on Tesla T4 GPUs (Table~\ref{tab:env}). The paper does not state its GPU.
+\item \textbf{Numerical precision.} Our training used fp16 autocast; the reference code trains in fp32. Evaluation was in fp32 in both.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+\item \textbf{Subset.} We reproduce 3 of 12 datasets, 2 of 4 resolutions, 3 of 10 models and 2 of 3 training schemes. Claims about the whole benchmark are outside what we tested.
+\item \textbf{Lesion-level leakage in DermaMNIST.} Abhishek et al.\ \cite{abhishek2025} report that 1{,}006 of 7{,}470 DermaMNIST lesions appear in more than one split. Our byte-level check (Table~\ref{tab:leak}) cannot see this, because different photographs of the same lesion are different images. All DermaMNIST accuracies here and in the paper, and the size of the \texttt{improved} gain on DermaMNIST, may be affected; we did not re-run on the corrected split.
+\item \textbf{One label conflict in BreastMNIST.} One test image is byte-identical to a training image with a different label (at both resolutions), so one test error on BreastMNIST is fixed by the data.
+\item \textbf{Three seeds.} The paired $t$-tests have low power; the $p$-values are indicative only and are not corrected for testing 18 configurations per variant.
+\item \textbf{Combined extension.} \texttt{improved} changes several settings together, and we did not run ablations to separate them.
+\item \textbf{k-NN distance.} The paper text describes cosine distance; the code, and our runs, use Euclidean distance. Because our Euclidean results match the published ones, the published k-NN numbers were produced with Euclidean distance.
+\end{itemize}
+
+\subsection{Reproducibility statement}
+The experiment can be re-run from the submitted materials. The repository contains the notebook (\texttt{A2\_MedMNISTPlus\_Reproduction.ipynb}) and the script that builds it, the executed notebooks of both Kaggle sessions, the raw outputs (one JSON file per run, per-epoch histories, confusion matrices, environment files) and \texttt{make\_tables.py}, which regenerates every table, number and figure in Sections 6--8 from those outputs. Running the notebook with \texttt{MODE="full"} on a Kaggle T4 session repeats all runs in about 3 to 4 hours per session. Because of GPU nondeterminism, individual end-to-end values will differ slightly, as described above; the k-NN values should match.
+
+\section{Conclusion}
+Using the released code path, pretrained weights and seeds, we re-ran end-to-end training and k-NN evaluation of Doerrich et al.\ \cite{doerrich2025} for three models, three MedMNIST+ datasets and two resolutions. The k-NN results match the publication and 16 of 18 end-to-end configurations are within 2 pp of the reported accuracy; EfficientNet-B4 on BreastMNIST does not reproduce because validation-loss early stopping selects a very early checkpoint on this small set. In our extension, resizing instead of zero-padding improved accuracy in 16 of 18 configurations, and adding augmentation and label smoothing improved it by \meanimprovedGain{} pp on average, with the clearest gains on DermaMNIST, where the known lesion-level leakage of the official split also limits interpretation. Running the same comparison on the corrected DermaMNIST split and at $128^2$ and $224^2$ pixels are the next steps.
+
+\section{Code and execution evidence}
+\begin{itemize}
+\item \textbf{Repository:} \url{\RepoURL}, commit \texttt{\RepoCommit}.
+\item \textbf{Execution:} two Kaggle notebook versions (\emph{Save \& Run All}), 2$\times$Tesla T4 each, started 10 December 2026 21:42 UTC (Table~\ref{tab:env}). Session 1 (\texttt{paper}, \texttt{knn}, \texttt{resize}) logged ``All planned runs finished in 183.3 min; failed runs: 0''; session 2 (\texttt{improved}) logged ``All planned runs finished in 238.7 min; failed runs: 0''. Both executed notebooks, with all printed output, are in the repository (\texttt{executed/session1\_paper-knn-resize.ipynb}, \texttt{executed/session2\_improved.ipynb}).
+\item \textbf{Discarded run:} an earlier session failed after 13 minutes when fp16 evaluation of EfficientNet-B4 produced NaN probabilities. It was fixed (fp32 evaluation, Table~\ref{tab:dev}) and all runs were repeated; no result from the failed session is used in the tables.
+\item \textbf{Raw outputs:} \texttt{outputs\_full\_paper-knn-resize.zip} and \texttt{outputs\_full\_improved.zip} (180 run files, histories, confusion matrices, \texttt{env.json}, \texttt{pip\_freeze.txt}).
+\end{itemize}

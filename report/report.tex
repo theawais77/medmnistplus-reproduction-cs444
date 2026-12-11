@@ -1,0 +1,237 @@
+% Deep Learning_CS444_Assignment2_MedMNISTPlus-Reproduction  -- compile with XeLaTeX (or Tectonic / Overleaf, engine XeLaTeX), twice.
+% Numbers in Sections 7-9 come only from files in gen/, which make_tables.py writes from the run outputs.
+\documentclass[11pt,a4paper]{article}
+\usepackage[table]{xcolor}
+\definecolor{themeDark}{HTML}{14352A}
+\definecolor{themeAccent}{HTML}{059669}
+\definecolor{themeSecond}{HTML}{D97706}
+\definecolor{themeFillA}{HTML}{ECFDF5}
+\definecolor{themeFillB}{HTML}{FEF3C7}
+\definecolor{themeCoverBg}{HTML}{F4FBF7}
+\usepackage{fontspec}
+\usepackage[top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=14pt]{geometry}
+\usepackage{setspace,parskip,amssymb,needspace}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setstretch{1.18}\setlength{\emergencystretch}{2.5em}
+\usepackage{fancyhdr,titlesec,tikz,booktabs,colortbl,array,enumitem,graphicx,longtable,float,caption,subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{xurl,adjustbox}
+\usepackage[colorlinks,linkcolor=themeDark,citecolor=themeAccent,urlcolor=themeAccent]{hyperref}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit}
+\input{meta.tex}   % group number, repository link and pinned commit (filled by the group)
+\newcommand{\ProjectName}{MedMNIST+ Reproduction}
+\newcommand{\Institution}{Air University, Islamabad}
+\newcommand{\ReportType}{CS-444 Assignment 2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{themeAccent}\textbf{\ProjectName} --- \ReportType}
+\fancyhead[R]{\small\Institution}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{themeAccent!60}\hrule height\headrulewidth}
+% report-style headings: numbered green block, bold title, thick rule
+\titleformat{\section}[hang]{\needspace{10\baselineskip}\normalfont\raggedright\LARGE\bfseries\color{themeDark}}{\colorbox{themeAccent}{\makebox[1.3em]{\color{white}\thesection}}}{0.6em}{}[\vspace{-4pt}{\color{themeAccent}\titlerule[1.5pt]}]
+\titlespacing*{\section}{0pt}{26pt}{14pt}
+\titleformat{\subsection}{\normalfont\Large\bfseries\color{themeAccent}}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{16pt}{6pt}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries\color{themeDark}}{}{0pt}{}[.]
+\setlist[itemize]{label=\textcolor{themeAccent}{$\blacktriangleright$},leftmargin=1.6em,itemsep=3pt}
+\setlist[enumerate]{label=\textcolor{themeAccent}{\bfseries\arabic*.},leftmargin=1.8em,itemsep=3pt}
+\tikzset{
+  box/.style={draw=themeAccent,fill=themeFillA,rounded corners=3pt,thick,align=center,font=\footnotesize,inner sep=5pt,text width=#1},
+  box/.default=3cm,
+  optbox/.style={draw=themeSecond,fill=themeFillB,rounded corners=3pt,thick,dashed,align=center,font=\footnotesize,inner sep=5pt,text width=#1},
+  optbox/.default=3cm,
+  goalbox/.style={fill=themeDark,text=white,rounded corners=3pt,align=center,font=\footnotesize\bfseries,inner sep=6pt,text width=#1},
+  goalbox/.default=3.5cm,
+  arr/.style={-{Stealth},thick,themeDark}}
+\newtcolorbox{callout}[1]{enhanced,colback=themeFillB!60,colframe=themeSecond,coltitle=white,fonttitle=\bfseries\small,title=#1,arc=3pt,boxrule=0.8pt}
+% tables: dark-green header with white text, light zebra rows
+\newcommand{\thead}[1]{\cellcolor{themeDark}\color{white}\textbf{#1}}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.3}
+\AtBeginDocument{\rowcolors{2}{white}{themeFillA}}
+\DeclareCaptionFont{accent}{\color{themeAccent}}
+\captionsetup{font=small,labelfont={bf,accent},labelsep=period,skip=6pt}
+\begin{document}
+% ================================ COVER ================================
+\begin{titlepage}\setlength{\parindent}{0pt}
+\begin{tikzpicture}[remember picture,overlay]
+ \fill[themeCoverBg] (current page.south west) rectangle (current page.north east);
+ \fill[themeDark] (current page.north west) rectangle ([yshift=-2.6cm]current page.north east);
+ \fill[themeAccent] ([yshift=-2.6cm]current page.north west) rectangle ([yshift=-2.75cm]current page.north east);
+ \node[text=white,font=\sffamily\bfseries,align=center] at ([yshift=-1.3cm]current page.north) {AIR UNIVERSITY, ISLAMABAD\\[2pt]\small DEPARTMENT OF COMPUTER SCIENCE, FACULTY OF COMPUTING \& AI};
+ \fill[themeDark] (current page.south west) rectangle ([yshift=1.6cm]current page.south east);
+ \fill[themeSecond] ([yshift=1.6cm]current page.south west) rectangle ([yshift=1.75cm]current page.south east);
+\end{tikzpicture}
+\null\vspace{3.6cm}\par
+{\fontsize{34}{40}\selectfont\color{themeAccent}Reproducing MedMNIST+\par}
+\vspace{6pt}{\Large\itshape\color{themeAccent!80!black} End-to-end and k-NN baselines for small medical image classification\par}
+\vspace{0.8cm}{\large\color{themeDark} Reproduction of Doerrich et al., \emph{Scientific Reports} 15, 7669 (2025)\\ with a resize-and-augment extension\par}
+\vspace{0.8cm}{\color{themeDark}\textsc{Assignment 2 --- Reproducing a Recent Deep Learning Classification Method}}\par
+{\small CS-444 Deep Learning \quad|\quad Fall 2026 \quad|\quad BSCS-VII-B (Shift-II)}\par\vspace{0.8cm}
+\begin{tcolorbox}[enhanced,width=11.5cm,colback=white,colframe=themeAccent,arc=6pt,boxrule=1pt]
+{\color{themeAccent}\small\textbf{GROUP \GroupNo}}\\[4pt]
+\textbf{Awais Tahir}\hfill 232387\\ \textbf{Abeera Zainab}\hfill 232997\\ \textbf{Zain ul Abideen}\hfill 232420\\[4pt]
+{\color{themeAccent}\textbf{Instructor:}} Mr.\ Qadeer Yasin\\
+{\color{themeAccent}\textbf{Code:}} {\small\url{\RepoURL}}\\
+{\color{themeAccent}\textbf{Commit:}} {\small\texttt{\RepoCommit}}
+\end{tcolorbox}
+\end{titlepage}
+\tableofcontents\newpage
+
+% ================================ 1 ================================
+\section{(a) Reproduction task}
+This report reproduces a medical image classification benchmark published in 2025 and then tests one change to its preprocessing. The reproduced study is Doerrich, Di Salvo, Brockmann and Ledig, ``Rethinking model prototyping through the MedMNIST+ dataset collection'' \cite{doerrich2025}. It trains ten ImageNet-pretrained convolutional and transformer networks on twelve 2D MedMNIST+ datasets at four input sizes ($28^2$, $64^2$, $128^2$, $224^2$ pixels) with three training schemes (end-to-end, linear probing, k-NN on frozen features), and reports test accuracy (ACC) and AUC as mean $\pm$ standard deviation over three seeds.
+
+The full grid has 1{,}440 dataset--resolution--model--scheme combinations (3{,}360 runs when the three seeds of the two trained schemes are counted), which does not fit free Colab/Kaggle GPU time. We therefore reproduce a declared subset (Table~\ref{tab:scope}) that keeps every element of the method: the same official splits, the same pretrained weights, the same preprocessing, optimiser, schedule, early-stopping rule, seeds and metric code. The subset was fixed before any full run and was not changed after seeing results.
+
+\begin{table}[H]\centering\small
+\caption{Reproduced subset versus the original benchmark.}\label{tab:scope}
+\begin{tabular}{L{3.2cm}L{5.2cm}L{6.2cm}}\toprule
+\thead{Factor} & \thead{Paper \cite{doerrich2025}} & \thead{This work}\\\midrule
+Datasets & 12 (Blood \dots Tissue) & BreastMNIST and RetinaMNIST (the two smallest sets; 780 and 1{,}600 images) and DermaMNIST (7 classes, strongly imbalanced; 10{,}015 images)\\
+Resolutions & 28, 64, 128, 224 & 28, 64\\
+Models & VGG16, AlexNet, ResNet-18, DenseNet-121, EfficientNet-B4, five ViT-B/16 variants & AlexNet, ResNet-18, EfficientNet-B4\\
+Training schemes & end-to-end, linear probing, k-NN & end-to-end, k-NN\\
+Seeds & 9930641, 115149041, 252139603 & same three seeds\\
+Extension & --- & \texttt{resize} and \texttt{improved} variants (Section~\ref{sec:ext})\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.45cm]
+\node[box=2.4cm] (d) {MedMNIST+ npz\\(official splits)};
+\node[box=2.4cm,right=of d] (c) {class counts,\\duplicate check};
+\node[box=2.6cm,right=of c] (p) {normalise $\rightarrow$\\zero-pad to $224^2$};
+\node[box=2.6cm,right=of p] (t) {fine-tune (AdamW, cosine, early stop on val loss)};
+\node[box=2.4cm,below=of t] (k) {frozen features\\$\rightarrow$ 11-NN vote};
+\node[goalbox=2.6cm,below=of p] (e) {test ACC, AUC,\\macro P/R/F1, CM};
+\node[optbox=2.6cm,below=of c] (x) {extension:\\resize, augment,\\label smoothing};
+\draw[arr] (d)--(c); \draw[arr] (c)--(p); \draw[arr] (p)--(t); \draw[arr] (t)--(e); \draw[arr] (p.south east)--(k.north west); \draw[arr] (k)--(e);
+\draw[arr,dashed] (c)--(x); \draw[arr,dashed] (x)--(e);
+\end{tikzpicture}
+\caption{Pipeline implemented in the submitted notebook. Solid boxes follow the paper; the dashed box is our extension.}\label{fig:pipe}
+\end{figure}
+
+% ================================ 2 ================================
+\section{(b) Paper selection}
+\begin{table}[H]\centering\small
+\caption{Selection criteria applied to the chosen paper.}
+\begin{tabular}{L{4.2cm}L{10.6cm}}\toprule
+\thead{Criterion} & \thead{Evidence}\\\midrule
+Published in the last two years & Online 5 March 2025, \emph{Scientific Reports} 15, Article 7669.\\
+DOI / URL & \href{https://doi.org/10.1038/s41598-025-92156-9}{10.1038/s41598-025-92156-9}\\
+Classification task & Single- and multi-label medical image classification.\\
+Dataset available & MedMNIST+ on Zenodo \cite{medmnistplus}, downloaded by the \texttt{medmnist} Python package (v3.0.2) with fixed train/val/test splits.\\
+Code available & \url{https://github.com/sdoerrich97/rethinking-model-prototyping-MedMNISTPlus}, Apache-2.0, last commit \texttt{b67b772} (5 March 2025). Contains \texttt{train.py}, \texttt{evaluate.py}, \texttt{config.yaml} with the seeds and hyperparameters, and per-dataset result tables.\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Research objective of the paper.} The authors test three common assumptions in medical image classification: that larger compute-heavy architectures are needed, that higher input resolution always helps, and that end-to-end training is always the best scheme. Their stated conclusions are that gains saturate between $128^2$ and $224^2$ pixels, that CNNs remain competitive with ViTs under end-to-end training, and that k-NN or linear probing on strong pretrained features comes close to end-to-end training at a fraction of the cost \cite{doerrich2025}.
+
+\textbf{Why this paper.} The code is complete and runnable, the data download is automatic, the splits are fixed by the dataset authors, and the paper publishes a mean and standard deviation for every dataset/model/resolution cell. This makes a cell-by-cell comparison possible. We first considered a 2025 potato/mango leaf paper; it was dropped because its repository contained only one of the four models.
+
+% ================================ 3 ================================
+\section{(c) Problem and models}
+\subsection{Problem}
+Each task maps a small RGB or greyscale image to one class label. Table~\ref{tab:data} lists the three datasets. All three are imbalanced; DermaMNIST in particular is dominated by the melanocytic nevi class, so plain accuracy can be high for a model that predicts this class often. For this reason we also report macro-averaged precision, recall and F1, which the paper does not report.
+
+\subsection{Models}
+\begin{table}[H]\centering\small
+\caption{Networks used. Parameter counts are those of our instantiated models with the dataset-specific output layer (from the run logs; see \texttt{n\_params} in \texttt{results\_all\_runs.csv}).}\label{tab:models}
+\begin{tabular}{L{2.3cm}L{5.3cm}L{3.6cm}L{1.8cm}}\toprule
+\thead{Model} & \thead{Structure} & \thead{Pretrained weights} & \thead{Params}\\\midrule
+AlexNet \cite{krizhevsky2012} & 5 conv layers (11$\times$11 to 3$\times$3), 3 max-pools, adaptive avg-pool to 6$\times$6, three FC layers (4096, 4096, $C$) with dropout & torchvision \texttt{AlexNet\_Weights.}\allowbreak\texttt{DEFAULT} (ImageNet-1k) & \input{gen/params_alexnet.tex}\\
+ResNet-18 \cite{he2016} & 7$\times$7 stem, four stages of two basic residual blocks (64--512 channels), BN, global avg-pool, FC to $C$ & timm \texttt{resnet18.a1\_in1k} & \input{gen/params_resnet18.tex}\\
+EfficientNet-B4 \cite{tan2019} & MBConv blocks with squeeze-and-excitation, compound-scaled depth/width, global avg-pool, FC to $C$ & timm \texttt{efficientnet\_b4.}\allowbreak\texttt{ra2\_in1k} & \input{gen/params_efficientnet_b4.tex}\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Input.} Every network receives a $3\times224\times224$ tensor. In the paper's protocol a $28^2$ or $64^2$ image is normalised with the model's ImageNet mean and standard deviation and then zero-padded to $224^2$; because padding is applied after normalisation, the border has the value of the ImageNet mean colour. Greyscale images are repeated over three channels.
+
+\textbf{Loss.} Cross-entropy on the logits (Eq.~1 of \cite{doerrich2025}). The k-NN scheme has no trainable part: the classification layer is removed (for AlexNet the classifier is cut after the second 4096-unit FC layer and its ReLU), the training images are embedded once, and each query takes the majority label of its 11 nearest training embeddings.
+
+% ================================ 4 ================================
+\section{(d) Data}
+\subsection{Source and download}
+Images come from the MedMNIST+ Zenodo record \cite{medmnistplus} through \texttt{medmnist==3.0.2}; $28^2$ files are the MedMNIST v2 release \cite{medmnistv2}, $64^2$ files are MedMNIST+. Original sources: breast ultrasound \cite{aldhabyani2020}, retinal fundus images from DeepDRiD \cite{liu2022deepdrid}, and dermatoscopy from HAM10000 \cite{tschandl2018}. Licences: CC BY 4.0, except DermaMNIST (CC BY-NC 4.0).
+
+\subsection{Splits and class counts}
+We use the official splits without change. No re-splitting, no seed-dependent split, so every seed sees the same images. Counts below were computed by the notebook from the downloaded arrays (\texttt{tables/data\_summary.csv}).
+\input{gen/data_table.tex}
+
+\subsection{Preprocessing}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Paper protocol} (\texttt{paper}, k-NN): \texttt{uint8} $\rightarrow$ $[0,1]$ $\rightarrow$ normalise with the model's mean/std $\rightarrow$ zero-pad to $224^2$. No augmentation, as in the reference \texttt{train.py}.
+\item \textbf{Extension} (\texttt{resize}, \texttt{improved}): $[0,1]$ $\rightarrow$ bilinear resize to $224^2$ $\rightarrow$ (\texttt{improved} only, training batches only) random horizontal flip, rotation $\pm10^\circ$, scale 0.9--1.1, translation $\pm5\%$, brightness/contrast $\pm10\%$ $\rightarrow$ normalise.
+\end{itemize}
+
+\subsection{Leakage checks}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Augmentation scope.} Augmentation is called only inside the training branch of \texttt{make\_batch} (\texttt{train=True} and \texttt{aug=True}); validation, test and k-NN embeddings always take the deterministic path.
+\item \textbf{Model selection.} The checkpoint is chosen on the official validation split (lowest validation loss for the paper protocol, highest validation accuracy for \texttt{improved}). The test split is evaluated once, after training, and is never used for any choice.
+\item \textbf{Duplicates.} For every dataset and resolution the notebook hashes each image (MD5 of the raw pixel array) and counts byte-identical images within and across splits, and label conflicts among them. A 64-bit average hash ($8\times8$ grey thumbnail) flags candidate near-duplicates. Results: Table~\ref{tab:leak}.
+\end{itemize}
+\input{gen/leak_table.tex}
+
+% ================================ 5 ================================
+\section{(e) Implementation}
+\subsection{Code}
+The reference repository runs one configuration per command (\texttt{main.py --config\_file ...}). We wrote one notebook, \texttt{A2\_MedMNISTPlus\_Reproduction.ipynb}, that re-implements the same steps so the whole subset runs in one Kaggle/Colab session and resumes after a disconnect. Each function was written against the corresponding lines of the reference code at commit \texttt{b67b772}: model creation (\texttt{train.py} l.50--55), preprocessing (l.278--292), loss (l.90--95), early stopping (l.102, 184--198), k-NN (\texttt{evaluate.py} l.34--92, \texttt{utils.py}). Data are held on the GPU as \texttt{uint8} and preprocessed per batch.
+
+\subsection{Environment}
+\input{gen/env_table.tex}
+
+\subsection{Hyperparameters}
+\begin{table}[H]\centering\small
+\caption{Training settings. ``Paper'' values are from \texttt{config.yaml} and \texttt{train.py} of the reference code.}\label{tab:hp}
+\begin{tabular}{L{3.6cm}L{5.2cm}L{5.6cm}}\toprule
+\thead{Setting} & \thead{Paper / \texttt{paper} and \texttt{resize} variants} & \thead{\texttt{improved} variant (extension)}\\\midrule
+Optimiser & AdamW, lr $10^{-4}$, weight decay 0.01 \cite{loshchilov2019} & same\\
+Batch size (train / eval) & 64 / 256 & same\\
+Schedule & cosine, one cycle, $T=100$ epochs \cite{loshchilov2017} & cosine, $T=30$ epochs\\
+Max epochs, early stopping & 100; stop after 5 epochs without lower val loss & 30; stop after 10 epochs without higher val ACC\\
+Checkpoint & lowest validation loss & highest validation accuracy\\
+Loss & cross-entropy & cross-entropy, label smoothing 0.1 \cite{szegedy2016}\\
+Input & zero-pad (\texttt{paper}) / resize (\texttt{resize}) to $224^2$ & resize to $224^2$ + train-only augmentation\\
+k-NN & $k=11$, \texttt{NearestNeighbors(ball\_tree)}, majority vote & ---\\
+Seeds & 9930641, 115149041, 252139603 & same\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Changes from the paper and the reference code}
+\begin{table}[H]\centering\small
+\caption{Every known difference between our runs and the original ones.}\label{tab:dev}
+\begin{tabular}{L{4.0cm}L{5.3cm}L{5.1cm}}\toprule
+\thead{Item} & \thead{Reference} & \thead{This work and reason}\\\midrule
+Scope & 12 datasets, 4 sizes, 10 models, 3 schemes & subset in Table~\ref{tab:scope}; free GPU budget\\
+Numerical precision & fp32 & training forward/backward in fp16 autocast with loss scaling \cite{micikevicius2018}; all validation, test and k-NN forward passes in fp32. A first Kaggle run with fp16 evaluation produced NaN test probabilities for EfficientNet-B4 (BreastMNIST, 28 px); it was discarded and the full set was rerun with fp32 evaluation\\
+cuDNN & deterministic mode for all models except AlexNet & \texttt{cudnn.benchmark=True} for all models; speed. Seeds are fixed, but GPU results are not bit-identical across runs\\
+Data loading & PyTorch \texttt{DataLoader}, 4 workers, PIL transforms & tensors on GPU, same operations in the same order; shuffling uses a seeded \texttt{torch.Generator}, so batch order differs from the reference\\
+Optimiser class & \texttt{timm.optim.AdamW} & \texttt{torch.optim.AdamW} with the same defaults (lr $10^{-4}$, weight decay 0.01)\\
+k-NN vote & \texttt{scipy.stats.mode(...)[0][0]} & \texttt{np.bincount(...).argmax()}; identical result (lowest label on ties). The original call fails with SciPy $\geq$1.11\\
+k-NN distance & paper text: cosine distance & code: scikit-learn default (Euclidean). We follow the code; Section~\ref{sec:find} shows the code version reproduces the published numbers\\
+Library versions & \texttt{environment.yaml} pins Python 3.11 only & versions in the environment table\\
+Extra metrics & ACC, AUC & also macro P/R/F1, confusion matrices, validation ACC\\\bottomrule
+\end{tabular}\end{table}
+
+% ================================ 6..9 results (generated) ================================
+\input{results.tex}
+
+% ================================ references ================================
+\begin{thebibliography}{99}\small
+\bibitem{doerrich2025} S. Doerrich, F. Di Salvo, J. Brockmann, C. Ledig, ``Rethinking model prototyping through the MedMNIST+ dataset collection,'' \emph{Scientific Reports}, vol.~15, art.~7669, 2025. doi:10.1038/s41598-025-92156-9.
+\bibitem{doerrichcode} S. Doerrich, \emph{rethinking-model-prototyping-MedMNISTPlus} (source code), GitHub, commit b67b7722c26cc88de622b7c0b1eb5934c7a42832, 2025. \url{https://github.com/sdoerrich97/rethinking-model-prototyping-MedMNISTPlus}.
+\bibitem{medmnistv2} J. Yang, R. Shi, D. Wei, Z. Liu, L. Zhao, B. Ke, H. Pfister, B. Ni, ``MedMNIST v2 -- A large-scale lightweight benchmark for 2D and 3D biomedical image classification,'' \emph{Scientific Data}, vol.~10, art.~41, 2023. doi:10.1038/s41597-022-01721-8.
+\bibitem{medmnistplus} J. Yang et al., ``[MedMNIST+] 18x standardized datasets for 2D and 3D biomedical image classification with multiple size options: 28 (MNIST-like), 64, 128, and 224,'' Zenodo, 2024. doi:10.5281/zenodo.10519652.
+\bibitem{aldhabyani2020} W. Al-Dhabyani, M. Gomaa, H. Khaled, A. Fahmy, ``Dataset of breast ultrasound images,'' \emph{Data in Brief}, vol.~28, art.~104863, 2020. doi:10.1016/j.dib.2019.104863.
+\bibitem{liu2022deepdrid} R. Liu et al., ``DeepDRiD: Diabetic retinopathy---grading and image quality estimation challenge,'' \emph{Patterns}, vol.~3, art.~100512, 2022. doi:10.1016/j.patter.2022.100512.
+\bibitem{tschandl2018} P. Tschandl, C. Rosendahl, H. Kittler, ``The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions,'' \emph{Scientific Data}, vol.~5, art.~180161, 2018. doi:10.1038/sdata.2018.161.
+\bibitem{krizhevsky2012} A. Krizhevsky, I. Sutskever, G. E. Hinton, ``ImageNet classification with deep convolutional neural networks,'' in \emph{Advances in Neural Information Processing Systems 25}, 2012.
+\bibitem{he2016} K. He, X. Zhang, S. Ren, J. Sun, ``Deep residual learning for image recognition,'' in \emph{Proc. IEEE CVPR}, 2016, pp.~770--778. doi:10.1109/CVPR.2016.90.
+\bibitem{tan2019} M. Tan, Q. V. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \emph{Proc. ICML}, 2019. arXiv:1905.11946.
+\bibitem{loshchilov2019} I. Loshchilov, F. Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc. ICLR}, 2019. arXiv:1711.05101.
+\bibitem{loshchilov2017} I. Loshchilov, F. Hutter, ``SGDR: Stochastic gradient descent with warm restarts,'' in \emph{Proc. ICLR}, 2017. arXiv:1608.03983.
+\bibitem{szegedy2016} C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, Z. Wojna, ``Rethinking the Inception architecture for computer vision,'' in \emph{Proc. IEEE CVPR}, 2016, pp.~2818--2826. doi:10.1109/CVPR.2016.308.
+\bibitem{hashemi2019} M. Hashemi, ``Enlarging smaller images before inputting into convolutional neural network: zero-padding vs. interpolation,'' \emph{Journal of Big Data}, vol.~6, art.~98, 2019. doi:10.1186/s40537-019-0263-7.
+\bibitem{micikevicius2018} P. Micikevicius et al., ``Mixed precision training,'' in \emph{Proc. ICLR}, 2018. arXiv:1710.03740.
+\bibitem{paszke2019} A. Paszke et al., ``PyTorch: An imperative style, high-performance deep learning library,'' in \emph{Advances in Neural Information Processing Systems 32}, 2019. arXiv:1912.01703.
+\bibitem{timm} R. Wightman, \emph{PyTorch Image Models (timm)}, GitHub, 2019. \url{https://github.com/huggingface/pytorch-image-models}.
+\end{thebibliography}
+\end{document}
