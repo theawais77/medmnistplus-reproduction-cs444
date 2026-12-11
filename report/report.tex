@@ -186,9 +186,10 @@ We use the official splits without change. No re-splitting, no seed-dependent sp
 % ================================ 5 ================================
 \section{(e) Implementation}
 \subsection{Code}
-The reference repository runs one configuration per command (\texttt{main.py --config\_file ...}). We wrote one notebook, \texttt{A2\_MedMNISTPlus\_Reproduction.ipynb}, that re-implements the same steps so the whole subset runs in one Kaggle/Colab session and resumes after a disconnect. Each function was written against the corresponding lines of the reference code at commit \texttt{b67b772}: model creation (\texttt{train.py} l.50--55), preprocessing (l.278--292), loss (l.90--95), early stopping (l.102, 184--198), k-NN (\texttt{evaluate.py} l.34--92, \texttt{utils.py}). Data are held on the GPU as \texttt{uint8} and preprocessed per batch.
+The reference repository \cite{doerrichcode} runs one configuration per command (\texttt{main.py --config\_file ...}). We wrote one notebook, \texttt{A2\_MedMNISTPlus\_Reproduction.ipynb}, that re-implements the same steps so the whole subset runs in one Kaggle/Colab session and resumes after a disconnect. Each function was written against the corresponding lines of the reference code at commit \texttt{b67b772}: model creation (\texttt{train.py} l.50--55), preprocessing (l.278--292), loss (l.90--95), early stopping (l.102, 184--198), k-NN (\texttt{evaluate.py} l.34--92, \texttt{utils.py}). Data are held on the GPU as \texttt{uint8} and preprocessed per batch.
 
 \subsection{Environment}
+All runs used PyTorch \cite{paszke2019} and timm \cite{timm} on Kaggle notebooks with two Tesla T4 GPUs. Table~\ref{tab:env} lists the versions recorded by the notebook in each session.
 \input{gen/env_table.tex}
 
 \subsection{Hyperparameters}
@@ -218,7 +219,7 @@ cuDNN & deterministic mode for all models except AlexNet & \texttt{cudnn.benchma
 Data loading & PyTorch \texttt{DataLoader}, 4 workers, PIL transforms & tensors on GPU, same operations in the same order; shuffling uses a seeded \texttt{torch.Generator}, so batch order differs from the reference\\
 Optimiser class & \texttt{timm.optim.AdamW} & \texttt{torch.optim.AdamW} with the same defaults (lr $10^{-4}$, weight decay 0.01)\\
 k-NN vote & \texttt{scipy.stats.mode(...)[0][0]} & \texttt{np.bincount(...).argmax()}; identical result (lowest label on ties). The original call fails with SciPy $\geq$1.11\\
-k-NN distance & paper text: cosine distance & code: scikit-learn default (Euclidean). We follow the code; Section~\ref{sec:find} shows the code version reproduces the published numbers\\
+k-NN distance & paper text: cosine distance & code: scikit-learn default (Euclidean). We follow the code; Table~\ref{tab:knn} shows the code version reproduces the published numbers\\
 Library versions & \texttt{environment.yaml} pins Python 3.11 only & versions in the environment table\\
 Extra metrics & ACC, AUC & also macro P/R/F1, confusion matrices, validation ACC\\\bottomrule
 \end{tabular}\end{table}
@@ -242,6 +243,7 @@ Extra metrics & ACC, AUC & also macro P/R/F1, confusion matrices, validation ACC
 \bibitem{loshchilov2017} I. Loshchilov, F. Hutter, ``SGDR: Stochastic gradient descent with warm restarts,'' in \emph{Proc. ICLR}, 2017. arXiv:1608.03983.
 \bibitem{szegedy2016} C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, Z. Wojna, ``Rethinking the Inception architecture for computer vision,'' in \emph{Proc. IEEE CVPR}, 2016, pp.~2818--2826. doi:10.1109/CVPR.2016.308.
 \bibitem{hashemi2019} M. Hashemi, ``Enlarging smaller images before inputting into convolutional neural network: zero-padding vs. interpolation,'' \emph{Journal of Big Data}, vol.~6, art.~98, 2019. doi:10.1186/s40537-019-0263-7.
+\bibitem{abhishek2025} K. Abhishek, A. Jain, G. Hamarneh, ``Investigating the quality of DermaMNIST and Fitzpatrick17k dermatological image datasets,'' \emph{Scientific Data}, vol.~12, art.~196, 2025. doi:10.1038/s41597-025-04382-5.
 \bibitem{micikevicius2018} P. Micikevicius et al., ``Mixed precision training,'' in \emph{Proc. ICLR}, 2018. arXiv:1710.03740.
 \bibitem{paszke2019} A. Paszke et al., ``PyTorch: An imperative style, high-performance deep learning library,'' in \emph{Advances in Neural Information Processing Systems 32}, 2019. arXiv:1912.01703.
 \bibitem{timm} R. Wightman, \emph{PyTorch Image Models (timm)}, GitHub, 2019. \url{https://github.com/huggingface/pytorch-image-models}.
